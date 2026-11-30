@@ -2,6 +2,7 @@ package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.model.Developer;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,6 +11,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
+
 
 @RestController
 @RequestMapping("/api/v1/developers")
@@ -46,16 +51,19 @@ public class DeveloperController {
                 developersWithSkill.add(developer);
             }
         }
-
         return developersWithSkill;
     }
 
     @PostMapping
-    public Developer addDeveloper(@RequestBody Developer developer) {
+    public ResponseEntity<Developer> addDeveloper(@RequestBody Developer developer) {
         developer.setId(idCounter.getAndIncrement());
+        for(Developer exsistingDeveloper : developers.values()){
+            if(exsistingDeveloper.getPhoneNumber().equals(developer.getPhoneNumber()) ||
+             exsistingDeveloper.getEmail().equals(developer.getEmail()))
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
         developers.put(developer.getId(), developer);
-        return developer;
-
+        return  ResponseEntity.status(HttpStatus.CREATED).body(developer);
     }
 
 //    @PostMapping
@@ -64,5 +72,14 @@ public class DeveloperController {
 //        developers.put(developer.getId(), developer);
 //        return ResponseEntity.status(HttpStatus.CREATED).build();
 //    }
-
+    
+    @PutMapping("/{id}")
+    public ResponseEntity<Developer> putMethodName(@PathVariable Long id, @RequestBody Developer developer) {
+        if(!developers.containsKey(id)) 
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        developers.remove(id);
+        developer.setId(id);
+        developers.put(id,developer);
+        return ResponseEntity.status(HttpStatus.OK).body(developer);
+    }
 }
