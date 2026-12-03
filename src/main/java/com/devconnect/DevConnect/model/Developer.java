@@ -17,10 +17,6 @@ public class Developer {
     private Double yearsOfExperience;
     private LocalDateTime createdAt;
 
-    public Developer() {
-        createdAt = LocalDateTime.now();
-    }
-
     public Developer(Long id, String name, String email, String phoneNumber) {
         this.id = id;
         this.name = name;
