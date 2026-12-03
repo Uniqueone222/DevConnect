@@ -3,11 +3,11 @@ import com.devconnect.DevConnect.model.Project;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 public interface ProjectService {
-    public ResponseEntity<List<Project>> getAllProjects();
-    public ResponseEntity<Project> getProjectById(Long projectId);
-    public ResponseEntity<List<Project>> getProjectsByCategory(String category);
-    public ResponseEntity<Project> createProject(Project newProject);
-    public ResponseEntity<Project> updateProject(Long projectId, Project updatedProject);
-    public ResponseEntity<Project> deleteProject(Long projectId);
-    public ResponseEntity<List<Project>> getProjectsByDeveloper(Long developerId);
+    public List<Project> getAllProjects();
+    public Project getProjectById(Long projectId);
+    public List<Project> getProjectsByCategory(String category);
+    public Project createProject(Project newProject);
+    public Project updateProject(Long projectId, Project updatedProject);
+    public Project deleteProject(Long projectId);
+    public List<Project> getProjectsByDeveloper(Long developerId);
 }
