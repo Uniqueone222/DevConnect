@@ -1,7 +1,7 @@
 package com.devconnect.DevConnect.service.Interface;
 import com.devconnect.DevConnect.model.Project;
 import java.util.List;
-import org.springframework.http.ResponseEntity;
+
 public interface ProjectService {
     public List<Project> getAllProjects();
     public Project getProjectById(Long projectId);

@@ -1,8 +1,7 @@
 package com.devconnect.DevConnect.controller;
-import com.devconnect.DevConnect.service.Interface.DeveloperService;
+
 import com.devconnect.DevConnect.service.Interface.ProjectService;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.devconnect.DevConnect.model.Project;
