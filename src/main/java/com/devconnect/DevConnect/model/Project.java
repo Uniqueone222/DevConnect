@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.HashSet;
 public class Project {
-    private Long id;
+    private Long projectId;
     private String name;
     private HashSet<Long> assignedDevelopers;
     private LocalDateTime createdAt;
@@ -15,8 +15,8 @@ public class Project {
     private String Deadline;
     private List<String> techStack;
 
-    public Project(Long id, String name, String description, List<String> categories, String status, String priority, String deadline, List<String> techStack) {
-        this.id = id;
+    public Project(Long projectId, String name, String description, List<String> categories, String status, String priority, String deadline, List<String> techStack) {
+        this.projectId = projectId;
         this.name = name;
         this.description = description;
         this.categories = categories;
@@ -28,12 +28,12 @@ public class Project {
         createdAt = LocalDateTime.now();
     }
 
-    public Long getId() {
-        return id;
+    public Long getProjectId() {
+        return projectId;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setProjectId(Long projectId) {
+        this.projectId = projectId;
     }
 
     public String getName() {

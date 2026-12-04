@@ -48,7 +48,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public Project createProject(Project newProject) {
         Long newId = idCounter.getAndIncrement();
-        newProject.setId(newId);
+        newProject.setProjectId(newId);
         projectStore.put(newId, newProject);
         return newProject;
     }
@@ -58,7 +58,7 @@ public class ProjectServiceImpl implements ProjectService {
         if(!projectStore.containsKey(projectId)) {
             return null;
         }
-        updatedProject.setId(projectId);
+        updatedProject.setProjectId(projectId);
         projectStore.put(projectId, updatedProject);
         return updatedProject;
     }
