@@ -1,82 +1,64 @@
 package com.devconnect.DevConnect.service.Implementation;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.devconnect.DevConnect.model.Project;
+import com.devconnect.DevConnect.repository.ProjectRepository;
 import com.devconnect.DevConnect.service.Interface.ProjectService;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service 
 public class ProjectServiceImpl implements ProjectService {
-    // In Memory Storage
-    // ConcurrentHashMap - Thread safe hashmap - safe for concurrent requests.
-    private final Map<Long, Project> projectStore = new ConcurrentHashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
+    private final ProjectRepository projectRepository;
+
+    public ProjectServiceImpl(ProjectRepository projectRepository) {
+        this.projectRepository = projectRepository;
+    }
 
     @Override
     public List<Project> getAllProjects() {
-        List<Project> projects = new ArrayList<>(projectStore.values());
-        if(projects.isEmpty()) {
-            return new ArrayList<>();
-        }
-        return projects;
+        return projectRepository.findAll();
     }
 
     @Override
     public Project getProjectById(Long projectId) {
-        if(!projectStore.containsKey(projectId)) {
-            return null;
-        }
-        return projectStore.get(projectId);
+        return projectRepository.findById(projectId).orElse(null);
     }
 
     @Override
     public List<Project> getProjectsByCategory(String category) {
-        List<Project> projectsWithCategory = new ArrayList<>();
-        for(Project project : projectStore.values()) {
-            if (project.getCategories().contains(category)) {
-                projectsWithCategory.add(project);
-            }
-        }
-        return projectsWithCategory;
+        return projectRepository.findProjectsByCategory(category);
     }
 
     @Override
+    @Transactional
     public Project createProject(Project newProject) {
-        Long newId = idCounter.getAndIncrement();
-        newProject.setProjectId(newId);
-        projectStore.put(newId, newProject);
-        return newProject;
+        newProject.setProjectId(null);
+        return projectRepository.save(newProject);
     }
 
     @Override
+    @Transactional
     public Project updateProject(Long projectId, Project updatedProject) {
-        if(!projectStore.containsKey(projectId)) {
+        if (!projectRepository.existsById(projectId)) {
             return null;
         }
         updatedProject.setProjectId(projectId);
-        projectStore.put(projectId, updatedProject);
-        return updatedProject;
+        return projectRepository.save(updatedProject);
     }
 
     @Override
+    @Transactional
     public Project deleteProject(Long projectId) {
-        Project deletedProject = projectStore.remove(projectId);
-        return deletedProject;
+        return projectRepository.findById(projectId).map(project -> {
+            projectRepository.delete(project);
+            return project;
+        }).orElse(null);
     }
 
     @Override
     public List<Project> getProjectsByDeveloper(Long developerId) {
-        List<Project> projectsWithDeveloper = new ArrayList<>();
-        for(Project project : projectStore.values()) {
-            if (project.getAssignedDevelopers().contains(developerId)) {
-                projectsWithDeveloper.add(project);
-            }
-        }
-        return projectsWithDeveloper;
+        return projectRepository.findProjectsByDeveloper(developerId);
     }
 }

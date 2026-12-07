@@ -1,89 +1,65 @@
 package com.devconnect.DevConnect.service.Implementation;
 
 import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.Interface.DeveloperService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
+    private final DeveloperRepository developerRepository;
 
-    // In Memory Storage
-    // ConcurrentHashMap - Thread safe hashmap - safe for concurrent requests.
-    private final Map<Long, Developer> developerStore = new ConcurrentHashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
-
+    public DeveloperServiceImpl(DeveloperRepository developerRepository) {
+        this.developerRepository = developerRepository;
+    }
 
     @Override
     public List<Developer> getAllDevelopers() {
-
-        return new ArrayList<>(developerStore.values());
-
+        return developerRepository.findAll();
     }
 
     @Override
     public Developer getDeveloperByID(Long developerId) {
-        if(!developerStore.containsKey(developerId)) {
-            return null;
-        }
-
-        return developerStore.get(developerId);
-
+        return developerRepository.findById(developerId).orElse(null);
     }
 
     @Override
     public List<Developer> getDevelopersBySkill(String skill) {
-        List<Developer> developersWithSkill = new ArrayList<>();
-
-        for(Developer developer : developerStore.values()) {
-            if (developer.getSkills().contains(skill)) {
-                developersWithSkill.add(developer);
-            }
-        }
-
-        return developersWithSkill;
+        return developerRepository.findDevelopersBySkill(skill);
     }
 
     @Override
+    @Transactional
     public Developer addDeveloper(Developer newDeveloper) {
-        //Duplicate Check
-        for(Developer existingDeveloper : developerStore.values()) {
-            if (existingDeveloper.getEmail().equals(newDeveloper.getEmail()) ||
-                    existingDeveloper.getPhoneNumber().equals(newDeveloper.getPhoneNumber())) {
-                return null;
-            }
+        if (developerRepository.findByEmailOrPhoneNumber(
+                newDeveloper.getEmail(), newDeveloper.getPhoneNumber()).isPresent()) {
+            return null;
         }
 
-        newDeveloper.setDeveloperId(idCounter.getAndIncrement());
-        if(newDeveloper.getDeveloperId() > 3) {
-            newDeveloper.addSkill("React");
-            newDeveloper.addSkill("Java");
-        }
+        newDeveloper.setDeveloperId(null);
         newDeveloper.addSkill("JavaScript");
         newDeveloper.addSkill("Python");
         newDeveloper.addSkill("Numpy");
 
-        developerStore.put(newDeveloper.getDeveloperId(), newDeveloper);
-        return newDeveloper;
+        Developer savedDeveloper = developerRepository.save(newDeveloper);
+        if (savedDeveloper.getDeveloperId() > 3) {
+            savedDeveloper.addSkill("React");
+            savedDeveloper.addSkill("Java");
+            return developerRepository.save(savedDeveloper);
+        }
+        return savedDeveloper;
     }
 
     @Override
     public Developer replaceDeveloper(Long developerId, Developer newDeveloper) {
-
-        if(!developerStore.containsKey(developerId)) {
+        if (!developerRepository.existsById(developerId)) {
             return null;
         }
 
-        developerStore.remove(developerId);
         newDeveloper.setDeveloperId(developerId);
-        developerStore.put(developerId, newDeveloper);
-
-        return newDeveloper;
-
+        return developerRepository.save(newDeveloper);
     }
 }
